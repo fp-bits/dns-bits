@@ -1,0 +1,16 @@
+[Unit]
+Description=DNS Playground (Gandi LiveDNS)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=www-data
+WorkingDirectory=/var/www/dns-bits
+# Secretos fuera del repo, legible solo por root
+EnvironmentFile=/etc/dnsplay.env
+ExecStart=/usr/bin/python3 /var/www/dns-bits/dnsplay.py
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

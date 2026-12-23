@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DNS Playground - Aprende DNS Hackeando</title>
+    <style>
+        /* ========== RESET & BASE ========== */
+        * { 
+            margin: 0; 
+            padding: 0; 
+            box-sizing: border-box; 
+        }
+        
+        body {
+            font-family: 'Courier New', monospace;
+            background: #0d1117;
+            color: #c9d1d9;
+            padding: 2rem;
+            line-height: 1.6;
+        }
+        
+        .container { 
+            max-width: 900px; 
+            margin: 0 auto; 
+        }
+        
+        /* ========== TYPOGRAPHY ========== */
+        h1 { 
+            color: #58a6ff; 
+            margin-bottom: 0.5rem;
+            font-size: 2rem;
+        }
+        
+        .subtitle {
+            color: #8b949e;
+            margin-bottom: 2rem;
+            border-left: 3px solid #58a6ff;
+            padding-left: 1rem;
+        }
+        
+        /* ========== BOXES ========== */
+        .box {
+            background: #161b22;
+            border: 1px solid #30363d;
+            border-radius: 6px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+        
+        .box h2 {
+            color: #58a6ff;
+            margin-bottom: 1rem;
+            font-size: 1.3rem;
+        }
+        
+        /* ========== BUTTONS ========== */
+        button {
+            background: #238636;
+            color: white;
+            border: none;
+            padding: 0.6rem 1.2rem;
+            border-radius: 6px;
+            cursor: pointer;
+            font-family: inherit;
+            font-weight: bold;
+            transition: background 0.2s;
+        }
+        
+        button:hover { 
+            background: #2ea043; 
+        }
+        
+        .btn-danger {
+            background: #da3633;
+        }
+        
+        .btn-danger:hover { 
+            background: #f85149; 
+        }
+        
+        /* ========== INPUTS ========== */
+        input, select {
+            background: #0d1117;
+            border: 1px solid #30363d;
+            color: #c9d1d9;
+            padding: 0.6rem;
+            border-radius: 6px;
+            font-family: inherit;
+            width: 100%;
+            margin-bottom: 0.5rem;
+        }
+        
+        input:focus, select:focus {
+            outline: none;
+            border-color: #58a6ff;
+        }
+        
+        /* ========== LAYOUT ========== */
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr 2fr auto;
+            gap: 0.5rem;
+            align-items: end;
+        }
+        
+        /* ========== ZONE DISPLAY ========== */
+        .zone-display {
+            background: #0d1117;
+            padding: 1rem;
+            border: 2px solid #238636;
+            border-radius: 6px;
+            margin: 1rem 0;
+        }
+        
+        .zone-display code {
+            color: #7ee787;
+            font-size: 1.2rem;
+            font-weight: bold;
+        }
+        
+        /* ========== RECORDS ========== */
+        .record {
+            background: #0d1117;
+            padding: 0.8rem;
+            border-radius: 6px;
+            margin-bottom: 0.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-left: 3px solid #58a6ff;
+        }
+        
+        .type-badge {
+            display: inline-block;
+            background: #58a6ff;
+            color: #0d1117;
+            padding: 0.2rem 0.6rem;
+            border-radius: 3px;
+            font-size: 0.8rem;
+            font-weight: bold;
+            margin-right: 0.5rem;
+        }
+        
+        /* ========== CODE BLOCKS ========== */
+        pre {
+            background: #0d1117;
+            padding: 1rem;
+            border-radius: 6px;
+            overflow-x: auto;
+            border: 1px solid #30363d;
+        }
+        
+        code { 
+            color: #79c0ff; 
+        }
+        
+        /* ========== UTILS ========== */
+        .info { 
+            color: #8b949e; 
+            font-size: 0.9rem; 
+            margin-top: 0.5rem;
+        }
+        
+        .empty {
+            color: #8b949e;
+            font-style: italic;
+            text-align: center;
+            padding: 2rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <h1>🔧 DNS Playground</h1>
+        <p class="subtitle">
+            Hackea DNS sin romper nada. Crea registros, experimenta, aprende.
+        </p>
+        
+        <!-- ① Generar zona -->
+        <div class="box">
+            <h2>① Genera tu zona DNS experimental</h2>
+            <button onclick="generateZone()">🎲 Generar Subdominio Aleatorio</button>
+            
+            <div id="zone-info" style="display:none;">
+                <div class="zone-display">
+                    Tu zona DNS: <code id="zone-name"></code>
+                </div>
+                <p class="info">
+                    🌍 Nameservers: <span id="ns-list"></span>
+                </p>
+            </div>
+        </div>
+        
+        <!-- ② Añadir registros -->
+        <div class="box">
+            <h2>② Añade registros DNS</h2>
+            <div class="grid">
+                <input type="text" id="name" placeholder="Nombre (@=raíz)" value="@">
+                <select id="type">
+                    <option>A</option>
+                    <option>AAAA</option>
+                    <option>CNAME</option>
+                    <option>TXT</option>
+                    <option>MX</option>
+                </select>
+                <input type="text" id="value" placeholder="Valor (ej: 1.2.3.4)">
+                <button onclick="addRecord()">➕</button>
+            </div>
+            <p class="info">
+                TTL fijo: 300 segundos (5 min). Soporta múltiples valores separados por comas.
+            </p>
+        </div>
+        
+        <!-- ③ Lista de registros -->
+        <div class="box">
+            <h2>③ Tus registros actuales</h2>
+            <div id="records">
+                <div class="empty">Genera una zona primero...</div>
+            </div>
+        </div>
+        
+        <!-- ④ Test DNS -->
+        <div class="box">
+            <h2>④ Prueba tu DNS</h2>
+            <pre><code id="dig-cmd">dig tu-zona.ejemplo.org</code></pre>
+            <p class="info">
+                ⏱️ Puede tardar 1-2 minutos en propagarse a todos los nameservers de Gandi.
+            </p>
+        </div>
+    </div>
+
+    <script>
+        // ========== CONFIGURACIÓN ==========
+        const API = '/api';
+        let zone = null;
+        let base = '';  // dominio base, lo indica el backend
+        let ns = '';
+
+        // Escapar datos antes de usar innerHTML (evita XSS)
+        const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+
+        // ========== FUNCIONES PRINCIPALES ==========
+
+        async function generateZone() {
+            const res = await fetch(`${API}/subdomain`, { method: 'POST' });
+            const data = await res.json();
+            
+            if (data.error) {
+                alert(`❌ Error: ${data.error}`);
+                return;
+            }
+
+            zone = data.subdomain;
+            base = data.full_domain.slice(zone.length + 1);
+            ns = data.nameservers[0];
+            document.getElementById('ns-list').textContent = data.nameservers.join(', ');
+            document.getElementById('zone-name').textContent = data.full_domain;
+            document.getElementById('zone-info').style.display = 'block';
+            document.getElementById('dig-cmd').textContent = 
+                `dig @${ns} ${data.full_domain}`;
+            
+            loadRecords();
+        }
+
+        async function addRecord() {
+            if (!zone) {
+                alert('⚠️ Genera una zona primero');
+                return;
+            }
+            
+            const name = document.getElementById('name').value.trim();
+            const type = document.getElementById('type').value;
+            const value = document.getElementById('value').value.trim();
+            
+            if (!value) {
+                alert('⚠️ El valor es obligatorio');
+                return;
+            }
+            
+            // Soportar múltiples valores separados por comas
+            const values = value.split(',').map(v => v.trim());
+            
+            const res = await fetch(`${API}/records`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    subdomain: zone,
+                    name,
+                    type,
+                    values,
+                    ttl: 300
+                })
+            });
+            
+            const data = await res.json();
+            
+            if (data.error) {
+                alert(`❌ Error: ${data.error}`);
+                return;
+            }
+            
+            console.log('✅ Record created:', data);
+            document.getElementById('value').value = '';
+            
+            loadRecords();
+        }
+
+        async function loadRecords() {
+            if (!zone) return;
+            
+            const res = await fetch(`${API}/records/${zone}`);
+            const records = await res.json();
+            
+            const container = document.getElementById('records');
+            
+            if (records.length === 0) {
+                container.innerHTML = '<div class="empty">Sin registros. Añade uno arriba ☝️</div>';
+                return;
+            }
+            
+            container.innerHTML = records.map(r => `
+                <div class="record">
+                    <div>
+                        <span class="type-badge">${r.type}</span>
+                        <strong>${esc(r.name)}</strong> → ${esc(r.values.join(', '))}
+                        <span style="color: #8b949e; font-size: 0.85rem;">(TTL: ${r.ttl}s)</span>
+                    </div>
+                    <button class="btn-danger" onclick="deleteRecord('${esc(r.name)}', '${esc(r.type)}')">
+                        🗑️
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        async function deleteRecord(fullName, type) {
+            // Extraer subdomain y name de fullName
+            // Ejemplo: "www.abc123.dnsplay.edu" → subdomain="abc123", name="www"
+            const parts = fullName.replace(`.${base}`, '').split('.');
+            const name = parts.length > 1 ? parts.slice(0, -1).join('.') : '@';
+            
+            const res = await fetch(`${API}/records/${zone}/${name}/${type}`, {
+                method: 'DELETE'
+            });
+            
+            if (res.ok) {
+                console.log('✅ Record deleted');
+            }
+            
+            loadRecords();
+        }
+
+        // ========== AUTO-REFRESH ==========
+        // Refrescar lista de registros cada 10 segundos
+        setInterval(() => {
+            if (zone) loadRecords();
+        }, 10000);
+    </script>
+</body>
+</html>
